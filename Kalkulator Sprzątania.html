@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator kosztów sprzątania v3</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .calc-container {
+            background: var(--card-bg);
+            max-width: 600px;
+            width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+        }
+
+        .type-toggle {
+            display: flex;
+            gap: 10px;
+            background: #f1f5f9;
+            padding: 5px;
+            border-radius: 8px;
+        }
+
+        .type-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            padding: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text-muted);
+        }
+
+        .type-btn.active {
+            background: var(--card-bg);
+            color: var(--primary-color);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .range-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        input[type="range"] {
+            flex: 1;
+            accent-color: var(--primary-color);
+        }
+
+        .range-value {
+            font-size: 18px;
+            font-weight: bold;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .counters-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        @media (max-width: 480px) {
+            .counters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .counter-item {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .counter-label {
+            font-weight: 500;
+            font-size: 15px;
+        }
+
+        .counter-controls {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-count {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: 1px solid var(--border-color);
+            background: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .btn-count:hover {
+            background: #e2e8f0;
+        }
+
+        .count-num {
+            font-size: 16px;
+            font-weight: bold;
+            min-width: 15px;
+            text-align: center;
+        }
+
+        /* Дополнительные чекбоксы опций */
+        .checkbox-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .checkbox-item:hover {
+            background: #f8fafc;
+        }
+
+        .checkbox-item input {
+            width: 18px;
+            height: 18px;
+            margin-right: 12px;
+            accent-color: var(--primary-color);
+        }
+
+        .result-box {
+            background: #eff6ff;
+            border: 1px dashed var(--primary-color);
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .total-price {
+            font-size: 32px;
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-top: 5px;
+        }
+
+        .legal-notice {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        .lead-form input[type="tel"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .lead-form input[type="tel"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .submit-btn:hover {
+            background: var(--primary-hover);
+        }
+    </style>
+</head>
+<body>
+
+<div class="calc-container">
+    <h2>Kalkulator Sprzątania</h2>
+
+    <!-- 1. Rodzaj sprzątania -->
+    <div class="section">
+        <label>Rodzaj usługi</label>
+        <div class="type-toggle">
+            <button class="type-btn active" onclick="setType('regular', 1.0, this)">Standardowe</button>
+            <button class="type-btn" onclick="setType('deep', 1.6, this)">Gruntowne</button>
+            <button class="type-btn" onclick="setType('repair', 2.1, this)">Po remoncie</button>
+        </div>
+    </div>
+
+    <!-- 2. Powierzchnia -->
+    <div class="section">
+        <label>Powierzchnia mieszkania</label>
+        <div class="range-wrapper">
+            <input type="range" id="area" min="30" max="200" value="50" oninput="updateArea(this.value)">
+            <div class="range-value"><span id="area-val">50</span> m²</div>
+        </div>
+    </div>
+
+    <!-- 3. Podstawowe pomieszczenia -->
+    <div class="section">
+        <label>Podstawowe pomieszczenia</label>
+        <div class="counters-grid">
+            <div class="counter-item">
+                <span class="counter-label">Kuchnie</span>
+                <div class="counter-controls">
+                    <button class="btn-count" onclick="changeCount('kitchen', -1)">-</button>
+                    <span class="count-num" id="kitchen-val">1</span>
+                    <button class="btn-count" onclick="changeCount('kitchen', 1)">+</button>
+                </div>
+            </div>
+            <div class="counter-item">
+                <span class="counter-label">Łazienki</span>
+                <div class="counter-controls">
+                    <button class="btn-count" onclick="changeCount('bathroom', -1)">-</button>
+                    <span class="count-num" id="bathroom-val">1</span>
+                    <button class="btn-count" onclick="changeCount('bathroom', 1)">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Usługi dodatkowe (Ilościowe) -->
+    <div class="section">
+        <label>Usługi dodatkowe (Sztuki)</label>
+        <div class="counters-grid">
+            <div class="counter-item">
+                <span class="counter-label">Mycie okien</span>
+                <div class="counter-controls">
+                    <button class="btn-count" onclick="changeCount('windows', -1)">-</button>
+                    <span class="count-num" id="windows-val">0</span>
+                    <button class="btn-count" onclick="changeCount('windows', 1)">+</button>
+                </div>
+            </div>
+            <div class="counter-item">
+                <span class="counter-label">Lodówki</span>
+                <div class="counter-controls">
+                    <button class="btn-count" onclick="changeCount('fridge', -1)">-</button>
+                    <span class="count-num" id="fridge-val">0</span>
+                    <button class="btn-count" onclick="changeCount('fridge', 1)">+</button>
+                </div>
+            </div>
+            <div class="counter-item">
+                <span class="counter-label">Piekarniki</span>
+                <div class="counter-controls">
+                    <button class="btn-count" onclick="changeCount('oven', -1)">-</button>
+                    <span class="count-num" id="oven-val">0</span>
+                    <button class="btn-count" onclick="changeCount('oven', 1)">+</button>
+                </div>
+            </div>
+            <div class="counter-item">
+                <span class="counter-label">Pranie kanap</span>
+                <div class="counter-controls">
+                    <button class="btn-count" onclick="changeCount('sofa', -1)">-</button>
+                    <span class="count-num" id="sofa-val">0</span>
+                    <button class="btn-count" onclick="changeCount('sofa', 1)">+</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Специфические условия (Чекбоксы мультипликаторы) -->
+    <div class="section">
+        <label>Warunki specjalne</label>
+        <div class="checkbox-options">
+            <label class="checkbox-item">
+                <input type="checkbox" id="pets-checkbox" onchange="calculateTotal()"> 
+                <span>Mam zwierzęta domowe (Sierść) (+50 PLN)</span>
+            </label>
+            <label class="checkbox-item">
+                <input type="checkbox" id="dirty-checkbox" onchange="calculateTotal()"> 
+                <span>Silne zabrudzenia / Po najemcach (+25%)</span>
+            </label>
+        </div>
+    </div>
+
+    <!-- Szacowany koszt -->
+    <div class="result-box">
+        <span style="font-size: 14px; color: var(--text-muted);">Szacowany koszt usługi</span>
+        <div class="total-price"><span id="total-val">0</span> PLN</div>
+        <div class="legal-notice">*Cena ma charakter orientacyjny. Dokładny koszt zostanie potwierdzony przez managera po krótkiej rozmowie telefonicznej.</div>
+    </div>
+
+    <!-- Formularz kontaktowy -->
+    <form class="lead-form" onsubmit="sendLead(event)">
+        <input type="tel" id="phone" placeholder="+48 000 000 000" required>
+        <button type="submit" class="submit-btn">Zamów darmową wycenę</button>
+    </form>
+</div>
+
+<script>
+    // --- CENNIK W PLN ---
+    const PRICING = {
+        baseMeterPrice: 4.5,     
+        kitchenPrice: 60,        
+        bathroomPrice: 80,       
+        
+        windowPrice: 40,         
+        fridgePrice: 50,         
+        ovenPrice: 45,           
+        sofaPrice: 120,
+
+        petsFlatFee: 50,          // Фиксированная надбавка за животных
+        dirtyMultiplier: 1.25     // Коэффициент за сильное загрязнение (+25%)
+    };
+
+    let currentMultiplier = 1.0;
+    let currentArea = 50;
+    
+    let counts = { 
+        kitchen: 1, 
+        bathroom: 1,
+        windows: 0,
+        fridge: 0,
+        oven: 0,
+        sofa: 0
+    };
+
+    function setType(type, multiplier, btn) {
+        document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentMultiplier = multiplier;
+        calculateTotal();
+    }
+
+    function updateArea(val) {
+        document.getElementById('area-val').innerText = val;
+        currentArea = parseInt(val);
+        calculateTotal();
+    }
+
+    function changeCount(type, delta) {
+        let newVal = counts[type] + delta;
+        let minLimit = (type === 'kitchen' || type === 'bathroom') ? 1 : 0;
+        
+        if (newVal >= minLimit && newVal <= 10) {
+            counts[type] = newVal;
+            document.getElementById(`${type}-val`).innerText = newVal;
+            calculateTotal();
+        }
+    }
+
+    function calculateTotal() {
+        // База: площадь + кухни/санузлы
+        let areaCost = currentArea * PRICING.baseMeterPrice;
+        let baseRoomsCost = (counts.kitchen * PRICING.kitchenPrice) + (counts.bathroom * PRICING.bathroomPrice);
+        
+        // Перемножаем на тип уборки (Стандарт/Глубокая/Ремонт)
+        let mainTotal = (areaCost + baseRoomsCost) * currentMultiplier;
+        
+        // Считаем штучные допы
+        let addonsCost = (counts.windows * PRICING.windowPrice) +
+                         (counts.fridge * PRICING.fridgePrice) +
+                         (counts.oven * PRICING.ovenPrice) +
+                         (counts.sofa * PRICING.sofaPrice);
+
+        let subtotal = mainTotal + addonsCost;
+
+        // Применяем новые спец-условия
+        if (document.getElementById('dirty-checkbox').checked) {
+            subtotal *= PRICING.dirtyMultiplier;
+        }
+        if (document.getElementById('pets-checkbox').checked) {
+            subtotal += PRICING.petsFlatFee;
+        }
+
+        let finalTotal = Math.round(subtotal);
+        document.getElementById('total-val').innerText = finalTotal;
+    }
+
+    function sendLead(event) {
+        event.preventDefault();
+        const phone = document.getElementById('phone').value;
+        const activeType = document.querySelector('.type-btn.active').innerText;
+        const total = document.getElementById('total-val').innerText;
+        
+        const leadData = {
+            phone: phone,
+            type: activeType,
+            area: currentArea,
+            details: counts,
+            hasPets: document.getElementById('pets-checkbox').checked,
+            isVeryDirty: document.getElementById('dirty-checkbox').checked,
+            totalPrice: total
+        };
+
+        alert('Dane przygotowane do wysłania:\n' + JSON.stringify(leadData, null, 2));
+    }
+
+    calculateTotal();
+</script>
+
+</body>
+</html>
